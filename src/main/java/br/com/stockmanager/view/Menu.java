@@ -8,6 +8,35 @@ public class Menu {
     private Scanner scanner = new Scanner(System.in);
     private ProdutoService produtoService = new ProdutoService();
 
+    public void exibirMenu(){
+        System.out.println("\n##### GERENCIAMENTO DE ESTOQUE #####");
+        System.out.println("1 - Cadastrar produto");
+        System.out.println("2 - Listar produtos");
+        System.out.println("3 - Buscar produto");
+        System.out.println("4 - Atualizar produto");
+        System.out.println("5 - Excluir produto");
+        System.out.println("6 - Entrada de estoque");
+        System.out.println("7 - Saida de estoque");
+        System.out.println("8 - Estoque baixo");
+        System.out.println("9 - Historico");
+        System.out.println("0 - Sair");
+        System.out.println("################################");
+        System.out.print("Escolha uma opcao: ");
+    }
+
+    private int lerOpcao() {
+
+        if (scanner.hasNextInt()) {
+            int opcao = scanner.nextInt();
+            scanner.nextLine();
+            return opcao;
+        }
+
+            System.out.println("Digite um numero valido!");
+            scanner.nextLine();
+            return -1;
+    }
+
     private void cadastrarProduto() {
 
         System.out.println("\n##### CADASTRO DE PRODUTO #####");
@@ -65,7 +94,123 @@ public class Menu {
             System.out.println(produto);
         }
 
+        System.out.println("##### Valor Financeiro do estoque #####");
+        for(Produto produto : produtoService.listarProdutos()){
+            System.out.printf(
+                    "Produto: %s | Valor: %.2f | Quantidade: %d | Total: %.2f%n",
+                    produto.getNome(),
+                    produto.getPreco(),
+                    produto.getQuantidade(),
+                    produtoService.calcularValorEstoque());
+        }
         System.out.println("\nTotal de produtos: " + produtos.size());
+    }
+
+
+    private void buscarProduto() {
+
+        System.out.println("\n##### BUSCAR PRODUTO #####");
+
+        try {
+            System.out.print("Digite o ID do produto: ");
+            int id = Integer.parseInt(scanner.nextLine());
+
+            Produto produto = produtoService.buscarProdutoPorId(id);
+
+            if (produto == null) {
+                System.out.println("Produto nao encontrado.");
+            } else {
+                System.out.println(produto);
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Digite um ID valido!");
+        }
+    }
+
+    private void atualizarProduto() {
+
+        System.out.println("\n##### ATUALIZAR PRODUTO #####");
+
+        try {
+            System.out.print("Digite o ID do produto: ");
+            int id = Integer.parseInt(scanner.nextLine());
+
+            Produto produto = produtoService.buscarProdutoPorId(id);
+
+            if (produto == null) {
+                System.out.println("Produto nao encontrado.");
+                return;
+            }
+
+            System.out.println("\nDados atuais:");
+            System.out.println(produto);
+
+            System.out.print("\nNovo nome: ");
+            String nome = scanner.nextLine();
+
+            System.out.print("Novo preco: R$ ");
+            double preco = Double.parseDouble(
+                    scanner.nextLine()
+            );
+
+            System.out.print("Novo estoque minimo: ");
+            int estoqueMinimo = Integer.parseInt(
+                    scanner.nextLine()
+            );
+
+            boolean atualizado = produtoService.atualizarProduto(id, nome, preco, estoqueMinimo);
+
+            if (atualizado) {
+                System.out.println("Produto atualizado com sucesso!");
+            } else {
+                System.out.println("Produto nao encontrado.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Digite valores numericos validos!");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+
+    private void excluirProduto() {
+
+        System.out.println("\n##### EXCLUIR PRODUTO #####");
+
+        try {
+            System.out.print("Digite o ID do produto: ");
+            int id = Integer.parseInt(scanner.nextLine());
+
+            Produto produto = produtoService.buscarProdutoPorId(id);
+
+            if (produto == null) {
+                System.out.println("Produto nao encontrado.");
+                return;
+            }
+
+            System.out.println(produto);
+
+            System.out.print("Confirma a exclusao? (S/N): ");
+            String confirmacao = scanner.nextLine();
+
+            if (confirmacao.equalsIgnoreCase("S")) {
+
+                if (produtoService.excluirProduto(id)) {
+                    System.out.println("Produto excluido com sucesso!");
+                } else {
+                    System.out.println("Produto nao encontrado.");
+                }
+
+            } else {
+                System.out.println("Exclusao cancelada.");
+            }
+
+        } catch (NumberFormatException e) {
+            System.out.println("Digite um ID valido!");
+        }
     }
 
 
@@ -73,28 +218,10 @@ public class Menu {
         int opcao;
 
         do {
-            System.out.println("\n##### GERENCIAMENTO DE ESTOQUE #####");
-            System.out.println("1 - Cadastrar produto");
-            System.out.println("2 - Listar produtos");
-            System.out.println("3 - Buscar produto");
-            System.out.println("4 - Atualizar produto");
-            System.out.println("5 - Excluir produto");
-            System.out.println("6 - Entrada de estoque");
-            System.out.println("7 - Saida de estoque");
-            System.out.println("8 - Estoque baixo");
-            System.out.println("9 - Historico");
-            System.out.println("0 - Sair");
-            System.out.println("################################");
-            System.out.print("Escolha uma opcao: ");
 
-            if (scanner.hasNextInt()) {
-                opcao = scanner.nextInt();
-                scanner.nextLine();
+        exibirMenu();
+        opcao = lerOpcao();
 
-            } else {
-                System.out.println("Digite um numero valido!");
-                opcao = 0;
-            }
 
             switch (opcao) {
                 case 1:
@@ -106,15 +233,15 @@ public class Menu {
                     break;
 
                 case 3:
-                    System.out.println("Buscar produto");
+                    buscarProduto();
                     break;
 
                 case 4:
-                    System.out.println("Atualizar produto");
+                    atualizarProduto();
                     break;
 
                 case 5:
-                    System.out.println("Excluir produto");
+                    excluirProduto();
                     break;
 
                 case 6:
