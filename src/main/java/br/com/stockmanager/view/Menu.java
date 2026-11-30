@@ -1,8 +1,73 @@
 package br.com.stockmanager.view;
 import java.util.Scanner;
+import br.com.stockmanager.model.Produto;
+import br.com.stockmanager.service.ProdutoService;
+import java.util.ArrayList;
 
 public class Menu {
     private Scanner scanner = new Scanner(System.in);
+    private ProdutoService produtoService = new ProdutoService();
+
+    private void cadastrarProduto() {
+
+        System.out.println("\n##### CADASTRO DE PRODUTO #####");
+
+        try {
+            System.out.print("Nome: ");
+            String nome = scanner.nextLine();
+
+            System.out.print("Preco: R$ ");
+            double preco = Double.parseDouble(
+                    scanner.nextLine()
+            );
+
+            System.out.print("Quantidade: ");
+            int quantidade = Integer.parseInt(
+                    scanner.nextLine()
+            );
+
+            System.out.print("Estoque minimo: ");
+            int estoqueMin = Integer.parseInt(
+                    scanner.nextLine()
+            );
+
+            Produto produto = produtoService.cadastrarProduto(
+                    nome, preco, quantidade, estoqueMin
+            );
+
+            System.out.println("\nProduto cadastrado com sucesso");
+            System.out.println(produto);
+
+        } catch (NumberFormatException e) {
+
+            System.out.println("Digite valores numericos validos!");
+
+        } catch (IllegalArgumentException e) {
+
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+
+    private void listarProdutos() {
+
+        System.out.println("\n##### PRODUTOS CADASTRADOS #####");
+
+        ArrayList<Produto> produtos =
+                produtoService.listarProdutos();
+
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto cadastrado.");
+            return;
+        }
+
+        for (Produto produto : produtos) {
+            System.out.println(produto);
+        }
+
+        System.out.println("\nTotal de produtos: " + produtos.size());
+    }
+
 
     public void exibir() {
         int opcao;
@@ -24,6 +89,7 @@ public class Menu {
 
             if (scanner.hasNextInt()) {
                 opcao = scanner.nextInt();
+                scanner.nextLine();
 
             } else {
                 System.out.println("Digite um numero valido!");
@@ -32,11 +98,11 @@ public class Menu {
 
             switch (opcao) {
                 case 1:
-                    System.out.println("Cadastrar produto");
+                    cadastrarProduto();
                     break;
 
                 case 2:
-                    System.out.println("Listar produtos");
+                    listarProdutos();
                     break;
 
                 case 3:
