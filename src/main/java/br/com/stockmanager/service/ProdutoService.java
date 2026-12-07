@@ -1,10 +1,13 @@
 package br.com.stockmanager.service;
 import br.com.stockmanager.model.Produto;
 import java.util.ArrayList;
+import br.com.stockmanager.model.Movimentacao;
 
 public class ProdutoService {
 
     private final ArrayList<Produto> produtos = new ArrayList<>();
+    private final ArrayList<Movimentacao> movimentacoes = new ArrayList<>();
+
     private int proximoId = 1;
 
     public Produto cadastrarProduto(String nome, double preco, int quantidade, int estoqueMin) {
@@ -115,6 +118,74 @@ public class ProdutoService {
         produtos.remove(produto);
         return true;
     }
+
+
+    public boolean entradaEstoque(int id, int quantidade){
+        Produto produto = buscarProdutoPorId(id);
+
+        if (produto == null){
+            return false;
+        }
+
+        if(quantidade <= 0){
+            throw new IllegalArgumentException("A quantidade deve ser positiva");
+        }
+
+        if(quantidade > Integer.MAX_VALUE - produto.getQuantidade()){
+            throw new IllegalArgumentException("Limite de quantidade excedido.");
+        }
+
+        produto.setQuantidade(produto.getQuantidade() + quantidade);
+
+        Movimentacao movimentacao = new Movimentacao(produto.getId(), produto.getNome(), "ENTRADA", quantidade);
+        movimentacoes.add(movimentacao);
+
+        return true;
+    }
+
+    public boolean saidaEstoque(int id, int quantidade){
+        Produto produto = buscarProdutoPorId(id);
+
+        if(produto == null){
+            return false;
+        }
+
+        if(quantidade <= 0){
+            throw new IllegalArgumentException("A quantidade deve ser positiva");
+        }
+
+        if(quantidade > produto.getQuantidade()){
+            throw new IllegalArgumentException("Estoque insuficiente");
+        }
+
+        produto.setQuantidade(produto.getQuantidade() - quantidade);
+
+        Movimentacao movimentacao = new Movimentacao(produto.getId(), produto.getNome(), "SAIDA", quantidade);
+        movimentacoes.add(movimentacao);
+
+        return true;
+    }
+
+
+    public ArrayList<Produto> listarEstoqueBaixo() {
+
+        ArrayList<Produto> estoqueBaixo = new ArrayList<>();
+
+        for (Produto produto : produtos) {
+
+            if (produto.estoqueBaixo()) {
+                estoqueBaixo.add(produto);
+            }
+        }
+
+        return estoqueBaixo;
+    }
+
+
+    public ArrayList<Movimentacao> listarMovimentacoes() {
+        return new ArrayList<>(movimentacoes);
+    }
+
 
 
 }

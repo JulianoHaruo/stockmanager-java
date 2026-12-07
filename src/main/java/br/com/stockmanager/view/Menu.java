@@ -1,8 +1,9 @@
 package br.com.stockmanager.view;
 import java.util.Scanner;
+import java.util.ArrayList;
 import br.com.stockmanager.model.Produto;
 import br.com.stockmanager.service.ProdutoService;
-import java.util.ArrayList;
+import br.com.stockmanager.model.Movimentacao;
 
 public class Menu {
     private Scanner scanner = new Scanner(System.in);
@@ -213,6 +214,117 @@ public class Menu {
         }
     }
 
+    private void entradaEstoque(){
+
+        System.out.println("\n##### ENTRADA DE ESTOQUE #####");
+
+        try {
+            System.out.println("ID do produto: ");
+            int id = Integer.parseInt(scanner.nextLine());
+
+            Produto produto = produtoService.buscarProdutoPorId(id);
+
+            if(produto == null){
+                System.out.println("Produto nao encontrado");
+                return;
+            }
+
+            System.out.println(produto);
+
+            System.out.println("Quantidade de entrada: ");
+            int quantidade = Integer.parseInt(scanner.nextLine());
+
+            if(produtoService.entradaEstoque(id, quantidade)){
+                System.out.println("Entrada registrada com sucesso!");
+
+                System.out.println("Estoque atual: " + produto.getQuantidade());
+            }
+        }catch (NumberFormatException e){
+            System.out.println("digite valores numericos validos!");
+
+        } catch (IllegalArgumentException e) {
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+    public void saidaEstoque() {
+        System.out.println("\n##### SAIDA DE ESTOQUE #####");
+
+        try {
+            System.out.println("ID do produto: ");
+            int id = Integer.parseInt(scanner.nextLine());
+
+            Produto produto = produtoService.buscarProdutoPorId(id);
+
+            if (produto == null) {
+                System.out.println("Produto nao encontrado");
+                return;
+            }
+
+            System.out.println(produto);
+
+            System.out.println("Quantidade de saida: ");
+            int quantidade = Integer.parseInt(scanner.nextLine());
+
+            if (produtoService.saidaEstoque(id, quantidade)) {
+                System.out.println("Saida registrada com sucesso!");
+
+                System.out.println("Estoque atual: " + produto.getQuantidade());
+
+                if(produto.estoqueBaixo()){
+                    System.out.println("Produto com estoque baixo!");
+                }
+            }
+        } catch(NumberFormatException e){
+            System.out.println("Digite valores numericos validos");
+        } catch (IllegalArgumentException e){
+            System.out.println("Erro: " + e.getMessage());
+        }
+    }
+
+
+    private void listarEstoqueBaixo() {
+
+        System.out.println("\n##### PRODUTOS COM ESTOQUE BAIXO #####");
+
+        ArrayList<Produto> produtos = produtoService.listarEstoqueBaixo();
+
+        if (produtos.isEmpty()) {
+            System.out.println("Nenhum produto com estoque baixo.");
+            return;
+        }
+
+        for (Produto produto : produtos) {
+            System.out.println(produto);
+
+            int faltam = produto.getEstoqueMin() - produto.getQuantidade();
+
+            System.out.println("Reposicao necessaria: " + faltam + " unidades.");
+
+            System.out.println("---------------------------");
+        }
+        System.out.println("Total de produtos com estoque baixo: " + produtos.size());
+    }
+
+
+    private void listarMovimentacoes() {
+
+        System.out.println("\n##### HISTORICO DE MOVIMENTACOES #####");
+
+        ArrayList<Movimentacao> movimentacoes = produtoService.listarMovimentacoes();
+
+        if (movimentacoes.isEmpty()) {
+            System.out.println("Nenhuma movimentacao registrada.");
+            return;
+        }
+
+        for (Movimentacao movimentacao : movimentacoes) {
+            System.out.println(movimentacao);
+        }
+
+        System.out.println("\nTotal de movimentacoes: " + movimentacoes.size());
+    }
+
 
     public void exibir() {
         int opcao;
@@ -245,19 +357,19 @@ public class Menu {
                     break;
 
                 case 6:
-                    System.out.println("Entrada de estoque");
+                    entradaEstoque();
                     break;
 
                 case 7:
-                    System.out.println("Saida de estoque");
+                    saidaEstoque();
                     break;
 
                 case 8:
-                    System.out.println("Estoque baixo");
+                    listarEstoqueBaixo();
                     break;
 
                 case 9:
-                    System.out.println("Historico");
+                    listarMovimentacoes();
                     break;
 
                 case 0:
