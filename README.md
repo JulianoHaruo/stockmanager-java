@@ -69,7 +69,7 @@ de código, simulando operações de controle de estoque.
 
 ### Clonar o repositório
 
-    git clone URL_DO_REPOSITORIO
+    git clone https://github.com/JulianoHaruo/stockmanager-java.git
 
 ### Acessar a pasta
 
